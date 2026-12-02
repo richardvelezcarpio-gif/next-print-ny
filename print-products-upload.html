@@ -9,20 +9,89 @@
     <link rel="icon" href="assets/logo.png" />
     <link rel="stylesheet" href="styles.css?v=20260702-mobile-cleanup" />
     <link rel="stylesheet" href="full-wide.css?v=20260621" />
-  </head>
+
+    <style>
+      .top-nav.nv-order-header {background:#060b15; border-bottom:1px solid #24404e; min-height:84px; padding:12px clamp(16px,4vw,64px); gap:20px; grid-template-columns:180px minmax(0,1fr) auto;}
+      .nv-order-header .brand img {width:160px; max-width:100%;}
+      .nv-order-header .menu {gap:12px; color:#fff; font-size:12px; line-height:1.2;}
+      .top-nav.nv-order-header .menu a {flex:0 0 auto; max-width:none; color:#fff; background:transparent; border:1px solid transparent; box-shadow:none; padding:10px 16px;}
+      .top-nav.nv-order-header .menu a:hover {color:#42cce4; border-color:#42cce4; background:#10232e;}
+      .top-nav.nv-order-header .menu .nv-return {border-color:#315968; gap:10px; flex-wrap:wrap;}
+      .nv-return strong {letter-spacing:3px; color:#fff; font-size:15px; white-space:nowrap;}
+      .nv-return strong span {color:#42cce4;}
+      .nv-back {font-size:10px; color:#b8c8d5;}
+      .nv-order-header .language-switch {background:#101c29; border-color:#315968;}
+      .nv-order-header .language-switch button {color:#fff; background:transparent;}
+      .nv-order-header .language-switch button.active {background:#42cce4; color:#060b15;}
+      @media(max-width:1099px) {
+        .top-nav.nv-order-header {grid-template-columns:1fr auto auto; gap:10px;}
+        .nv-order-header .menu-toggle {display:block; grid-column:3; grid-row:1; background:#142b39;}
+        .top-nav.nv-order-header .nav-actions {grid-column:2; grid-row:1; justify-content:end;}
+        .top-nav.nv-order-header .menu {display:none; grid-column:1/-1; grid-row:2; flex-direction:column; align-items:stretch;}
+        .top-nav.nv-order-header .menu.open {display:flex;}
+        .nv-order-header .brand img {width:130px;}
+      }
+    </style>
+
+<style>
+body.print-product-upload-premium-page {background:#080f17!important;color:#eaf6fa!important;color-scheme:dark;}
+body.print-product-upload-premium-page .print-upload-premium-shell,body.print-product-upload-premium-page .print-upload-premium-page {background:#080f17!important;}
+body.print-product-upload-premium-page .print-upload-premium-workspace {max-width:1500px!important;margin:auto!important;padding:24px clamp(16px,4vw,60px)!important;}
+body.print-product-upload-premium-page .print-upload-config-grid {display:grid!important;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)!important;gap:24px!important;align-items:start!important;margin-top:24px!important;}
+body.print-product-upload-premium-page :is(.print-upload-options-card,.print-upload-action-card,.print-upload-product-panel,.print-upload-gallery-card,.print-upload-member-card) {background:linear-gradient(145deg,#142936,#0b1824)!important;border:1px solid #294653!important;border-radius:22px!important;padding:clamp(20px,3vw,34px)!important;box-shadow:0 18px 48px #0003!important;color:#eaf6fa!important;}
+body.print-product-upload-premium-page :is(.print-upload-heading h2,.print-upload-product-panel h1,.print-upload-member-card h2,.print-upload-file-box h3) {color:#f4f9fa!important;font-size:clamp(22px,2.4vw,32px)!important;line-height:1.2!important;}
+body.print-product-upload-premium-page :is(.print-upload-heading p,.print-upload-product-panel p,.print-upload-action-card p,.print-upload-action-card small,.print-upload-member-card p,.print-upload-live-note,.print-upload-breadcrumb,.print-upload-breadcrumb a,.print-upload-breadcrumb strong) {color:#a9c1ce!important;font-size:14px!important;line-height:1.6!important;}
+body.print-product-upload-premium-page :is(.print-upload-heading>span,.print-upload-kicker,.print-upload-action-card>span) {color:#70f2eb!important;letter-spacing:1.5px!important;font-size:12px!important;}
+body.print-product-upload-premium-page .print-upload-premium-details {border:0!important;background:transparent!important;display:grid!important;gap:8px!important;margin:20px 0!important;}
+body.print-product-upload-premium-page :is(.print-upload-option-row,.print-upload-premium-details div) {display:grid!important;grid-template-columns:minmax(110px,.75fr) minmax(0,1fr)!important;align-items:center!important;gap:12px!important;min-height:54px!important;padding:10px 14px!important;background:#0b1925!important;border:1px solid #294653!important;border-radius:10px!important;color:#edf9fc!important;}
+body.print-product-upload-premium-page :is(.print-upload-option-row span,.print-readonly-details dt,.print-readonly-details dd,.print-upload-option-row strong) {color:#c5dce5!important;font-size:13px!important;line-height:1.4!important;}
+body.print-product-upload-premium-page :is(.print-upload-option-row select,.print-upload-field-grid input) {box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:42px!important;padding:10px 12px!important;border:1px solid #3c626e!important;border-radius:9px!important;background:#142c39!important;color:#f4f9fa!important;font-size:14px!important;font-family:inherit!important;}
+body.print-product-upload-premium-page .print-upload-option-row select:focus {outline:2px solid #70f2eb!important;outline-offset:2px;}
+body.print-product-upload-premium-page .print-upload-meta-grid {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin:20px 0!important;}
+body.print-product-upload-premium-page .print-upload-meta-grid label {display:grid!important;gap:8px!important;color:#a9c1ce!important;font-size:12px!important;}
+body.print-product-upload-premium-page .print-upload-action-card {display:grid!important;gap:18px!important;position:sticky;top:20px;}
+body.print-product-upload-premium-page .print-upload-action-card>strong {font-size:clamp(40px,5vw,58px)!important;color:#70f2eb!important;letter-spacing:-2px!important;}
+body.print-product-upload-premium-page .print-upload-action-card :is(.action-gradient,.outline-button) {display:flex!important;align-items:center!important;justify-content:center!important;min-height:54px!important;border-radius:12px!important;font-size:14px!important;font-weight:800!important;box-sizing:border-box!important;}
+body.print-product-upload-premium-page .print-upload-action-card .action-gradient {background:linear-gradient(110deg,#2389d8,#49d1cc)!important;color:#061520!important;border:0!important;}
+body.print-product-upload-premium-page .print-upload-checkout-button {background:#70f2eb!important;color:#071821!important;border:1px solid #70f2eb!important;}
+body.print-product-upload-premium-page .print-upload-action-card :is(a,button):focus-visible {outline:2px solid white!important;outline-offset:3px;}
+body.print-product-upload-premium-page .print-upload-premium-file-box {background:#0b1925!important;border:1px solid #294653!important;border-radius:14px!important;padding:18px!important;}
+body.print-product-upload-premium-page .print-upload-drop {display:grid!important;place-content:center!important;gap:8px!important;min-height:115px!important;background:#102b36!important;border:1px dashed #49d1cc!important;border-radius:12px!important;color:#70f2eb!important;cursor:pointer;}
+body.print-product-upload-premium-page .print-upload-drop span {color:#b5ced9!important;}
+body.print-product-upload-premium-page .print-upload-divider {color:#a9c1ce!important;}
+body.print-product-upload-premium-page .print-upload-divider::before,body.print-product-upload-premium-page .print-upload-divider::after {background:#294653!important;}
+body.print-product-upload-premium-page .print-upload-progress span {color:#a9c1ce!important;}
+body.print-product-upload-premium-page .print-upload-progress span.active {color:#70f2eb!important;}
+body.print-product-upload-premium-page :is(.print-upload-price-compare>div,.print-upload-feature-row>div,.print-upload-proof-row>div,.print-upload-member-card td,.print-upload-member-card th) {background:#102330!important;color:#d9edf4!important;border-color:#294653!important;}
+body.print-product-upload-premium-page :is(.print-upload-price-compare strong,.print-upload-feature-row strong,.print-upload-member-price strong,.print-upload-proof-row strong) {color:#70f2eb!important;}
+body.print-product-upload-premium-page :is(.print-upload-price-compare span,.print-upload-feature-row small,.print-upload-proof-row span) {color:#a9c1ce!important;}
+@media(max-width:850px){body.print-product-upload-premium-page .print-upload-config-grid {grid-template-columns:minmax(0,1fr)!important;}body.print-product-upload-premium-page .print-upload-action-card {position:static;} }
+@media(max-width:480px){body.print-product-upload-premium-page .print-upload-meta-grid {grid-template-columns:1fr!important;}body.print-product-upload-premium-page :is(.print-upload-option-row,.print-upload-premium-details div) {grid-template-columns:1fr!important;gap:6px!important;} }
+</style>
+<style>
+.print-upload-price-compare,.print-upload-unlock,.print-upload-member-card,.print-upload-feature-row > div:last-child {display:none!important;}
+.print-upload-meta-grid > label:last-child {display:none!important;}
+.print-upload-meta-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+</style>
+<style>
+body.print-product-upload-premium-page #printUploadDetails :is(div,span,strong,dt,dd,td,th,label,p,b) {color:#f4f9fa!important;}
+body.print-product-upload-premium-page #printUploadDetails :is(dt,th,div>span:first-child,div>label:first-child) {color:#b5cbd6!important;}
+body.print-product-upload-premium-page .print-upload-drop strong {color:#70f2eb!important;}
+body.print-product-upload-premium-page .print-upload-meta-grid {grid-template-columns:1fr!important;gap:8px!important;margin:8px 0 20px!important;}
+body.print-product-upload-premium-page .print-upload-meta-grid>label:not(:last-child) {display:grid!important;grid-template-columns:minmax(110px,.75fr) minmax(0,1fr)!important;align-items:center;gap:12px!important;min-height:54px;padding:10px 14px;background:#0b1925;border:1px solid #294653;border-radius:10px;box-sizing:border-box;color:#b5cbd6!important;}
+body.print-product-upload-premium-page .print-upload-meta-grid>label:last-child {display:none!important;}
+@media(max-width:480px){body.print-product-upload-premium-page .print-upload-meta-grid>label:not(:last-child){grid-template-columns:1fr!important;}}
+</style>
+<style>
+body.print-product-upload-premium-page .print-upload-rating :is(strong,span){color:#d8edf2!important;}
+.print-upload-proof-row>div:nth-child(4),.footer-why p:nth-of-type(3){display:none!important;}
+</style>
+</head>
   <body class="print-product-upload-premium-page">
     <div class="page-shell print-upload-premium-shell">
-      <section class="reseller-strip" aria-label="Reseller program">
-        <div>
-          <strong>🔥 Reseller Program Available</strong>
-          <span>Get wholesale pricing and grow your own print business.</span>
-        </div>
-        <a href="membership.html">Apply for Reseller</a>
-      </section>
-
-      <header class="top-nav site-main-header">
+      <header class="top-nav site-main-header nv-order-header">
         <a class="brand" href="index.html" aria-label="Next Print NY home">
-          <img src="assets/logo.png" alt="Next Print NY" />
+          <img src="assets/logo-clear.svg" alt="Next Print NY" />
         </a>
         <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
           <span></span>
@@ -31,15 +100,11 @@
         </button>
         <nav id="menu" class="menu" aria-label="Main navigation">
           <a href="index.html">Home</a>
-          <a href="banner-designer/">Signs &amp; Banners</a>
-          <a href="tshirt.html">T-Shirts &amp; Apparel</a>
-          <a class="active" href="printing.html">Print Products</a>
-          <a href="https://www.nextstudio.agency/" target="_blank" rel="noopener noreferrer">Websites &amp; AI</a>
           <a href="tracking.html">Track Order</a>
           <a href="about.html">About Us</a>
+          <a class="nv-return" href="https://www.nextversa.com/" aria-label="Back to Nextversa"><span class="nv-back">← Back to</span><strong>NEXT<span>VERSA</span></strong></a>
         </nav>
         <div class="nav-actions">
-          <a class="phone-pill" href="tel:+12393337935">239 333 7935</a>
           <div class="language-switch" aria-label="Change language">
             <button type="button" class="active" data-lang="en">EN</button>
             <button type="button" data-lang="es">ES</button>
@@ -63,7 +128,7 @@
 
           <div class="print-upload-progress" aria-label="Order progress">
             <span class="active">1 Choose Options</span>
-            <span>2 Design Online</span>
+            <span>2 Upload file</span>
             <span>3 Checkout</span>
             <span>4 Print &amp; Delivery</span>
           </div>
@@ -84,7 +149,7 @@
             <article class="print-upload-product-panel">
               <p class="print-upload-kicker" id="printUploadOptionCount">Selected print product</p>
               <h1 id="printUploadTitle">Print order</h1>
-              <p id="printUploadSubtitle">Review pricing, upload print-ready files, or open the online editor to customize your design.</p>
+              <p id="printUploadSubtitle">Review pricing and upload your print-ready files.</p>
               <div class="print-upload-rating">★★★★★ <strong>4.9</strong> <span>(500+ reviews)</span></div>
 
               <div class="print-upload-feature-row">
@@ -135,20 +200,18 @@
                   <input id="printUploadDueDate" type="text" readonly />
                 </label>
                 <label>
-                  Total today
+                  Total
                   <input id="printUploadPrice" type="text" readonly />
                 </label>
               </div>
 
-              <p class="print-upload-live-note">↻ Price and membership savings update from your selected product options.</p>
+              <p class="print-upload-live-note">↻ Price updates from your selected product options.</p>
             </article>
 
             <aside class="print-upload-action-card">
               <span>Your total</span>
               <strong id="printUploadTotal">$0.00</strong>
               <p id="printUploadDeliveryNote">Ready in 3 business days. Shipping is calculated at checkout.</p>
-              <a id="printUploadDesignOnline" class="action-gradient" href="print-products-editor.html">Design Online</a>
-              <div class="print-upload-divider"><span>or</span></div>
 
               <div class="print-upload-file-box print-upload-premium-file-box">
                 <h3>Upload print-ready file</h3>
@@ -266,7 +329,11 @@
         <div class="footer-bottom">© 2026 Next Print NY. All Rights Reserved.</div>
       </footer>
     </div>
-    <script src="script.js?v=20260618-0720"></script>
-    <script src="print-products-upload.js?v=20260629-large-format-options"></script>
-  </body>
+    <script src="script.js?v=20261130-v482"></script>
+    <script src="print-products-upload.js?v=20261130-v484"></script>
+
+<script>
+(()=>{const pairs={"2 Upload file":"2 Subir archivo","Review pricing and upload your print-ready files.":"Revisa los precios y sube tus archivos listos para imprimir.","Review your print order and upload your print-ready file.":"Revisa tu pedido y sube tu archivo listo para imprimir."};function sync(){const es=localStorage.getItem("preferredLanguage")==="es";document.querySelectorAll(".print-upload-progress span,#printUploadSubtitle").forEach(el=>{for(const [en,sp] of Object.entries(pairs)){if(el.textContent.trim()===en||el.textContent.trim()===sp){const next=es?sp:en;if(el.textContent!==next)el.textContent=next;}}});}document.addEventListener("click",()=>setTimeout(sync,0));sync();})();
+</script>
+</body>
 </html>

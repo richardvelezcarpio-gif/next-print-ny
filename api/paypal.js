@@ -1,3 +1,6 @@
+import { requireLiveTax } from "../lib/tax-engine.js";
+import { estimateExistingRate } from "../lib/shipping-engine.js";
+import { createHash } from "node:crypto";
 import {
   buildReturnUrl,
   clean,
@@ -13,14 +16,7 @@ import {
   validatePayPalCapture,
   validatePayPalCreate,
 } from "../lib/paypal-order-validation.js";
-import {
-  buildAdminNotification,
-  buildCustomerReceipt,
-  canSendPaidNotifications,
-  emailNotificationsConfigured,
-  EMAIL_ATTEMPT_MARKER,
-  paidEmailWasAttempted,
-} from "../lib/paypal-paid-email.js";
+import { sendGoogleOrderEmail } from "../lib/google-order-email.js";
 import { normalizeSupabaseSecret, normalizeSupabaseUrl } from "../lib/supabase-url.js";
 
 const TABLE = "business_records";
@@ -31,6 +27,7 @@ export default async function handler(req, res) {
   const action = paypalAction(req);
   if (action === "config") return handlePayPalConfig(req, res);
   if (action === "create") return createPayPalOrder(req, res);
+  if (action === "create-card") return createPayPalOrder(req, res, true);
   if (action === "capture") return capturePayPalOrder(req, res);
   if (action === "webhook") return handlePayPalWebhook(req, res);
   return res.status(404).json({ error: "Unknown PayPal action." });
@@ -48,7 +45,8 @@ function handlePayPalConfig(req, res) {
   });
 }
 
-async function createPayPalOrder(req, res) {
+async function createPayPalOrder(req, res, card = false) {
+  if (card && process.env.PAYPAL_ENVIRONMENT === "live" && process.env.NEXTPRINT_LIVE_CARD_APPROVED !== "true") return res.status(403).json({error:"Live card processing requires merchant approval"});
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   if (!hasPayPalConfig() || !hasSupabaseConfig()) return res.status(500).json({ error: "PayPal or order storage is not configured." });
 
@@ -63,18 +61,46 @@ async function createPayPalOrder(req, res) {
       ? await findOrderByInternalId(checkout.internalOrderId)
       : await findOrderByNumber(checkout.orderNumber);
     const stored = validatePayPalCreate(record, record.internal_order_id);
+    requireLiveTax(record);
+    await validateLiveShipping(record);
 
     if (record.paypal_order_id) {
       const existing = await paypalFetch(`/v2/checkout/orders/${encodeURIComponent(record.paypal_order_id)}`);
       const approvalUrl = approvalLink(existing);
-      if (!approvalUrl) throw new Error("A PayPal order is already active for this checkout. Please resume or cancel it before retrying.");
+      if (!card && !approvalUrl) throw new Error("A PayPal order is already active for this checkout. Please resume or cancel it before retrying.");
       return res.status(200).json(paypalResponse(existing, record, stored.amount, approvalUrl, true));
     }
+
+    // Establish the first request time atomically before calling PayPal. Never retry
+    // an uncertain create after the conservative five-hour idempotency window.
+    let started = record.paypal_create_started_at;
+    if (!started) {
+      const timestamp = new Date().toISOString();
+      const claim = await supabaseFetch(`${TABLE}?id=eq.${encodeURIComponent(record.id)}&paypal_create_started_at=is.null&paypal_order_id=is.null`, {
+        method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ paypal_create_started_at: timestamp })
+      });
+      if (!claim.ok) throw new Error("Could not secure the PayPal creation attempt.");
+      const claimed = await claim.json();
+      if (claimed.length) started = claimed[0].paypal_create_started_at;
+      else {
+        const latest = await findOrderByInternalId(record.internal_order_id);
+        if (latest.paypal_order_id) {
+          const existing = await paypalFetch(`/v2/checkout/orders/${encodeURIComponent(latest.paypal_order_id)}`);
+          const url = approvalLink(existing);
+          if (!card && !url) throw new Error("Existing PayPal order requires review.");
+          return res.status(200).json(paypalResponse(existing, latest, stored.amount, url, true));
+        }
+        started = latest.paypal_create_started_at;
+      }
+    }
+    const age = Date.now() - Date.parse(started);
+    if (!Number.isFinite(age) || age < -60000 || age >= 5 * 60 * 60 * 1000) throw new Error("PayPal creation outcome is uncertain or expired. Manual review is required.");
 
     const returnUrl = buildReturnUrl(req, checkout.successPath, { checkout: "paypal-return", order: record.order_number, internal: record.internal_order_id });
     const cancelUrl = buildReturnUrl(req, checkout.cancelPath, { checkout: "cancelled", order: record.order_number, internal: record.internal_order_id });
     const paypalOrder = await paypalFetch("/v2/checkout/orders", {
       method: "POST",
+      headers: { "PayPal-Request-Id": paypalRequestId("create", record.internal_order_id) },
       body: JSON.stringify({
         intent: "CAPTURE",
         purchase_units: [{
@@ -83,7 +109,7 @@ async function createPayPalOrder(req, res) {
           description: `Next Print NY order ${record.order_number}`,
           amount: { currency_code: "USD", value: stored.amount },
         }],
-        payment_source: {
+        ...(!card ? { payment_source: {
           paypal: {
             experience_context: {
               brand_name: "Next Print NY",
@@ -93,11 +119,11 @@ async function createPayPalOrder(req, res) {
               cancel_url: cancelUrl,
             },
           },
-        },
+        } } : {}),
       }),
     });
     const approvalUrl = approvalLink(paypalOrder);
-    if (!paypalOrder.id || !approvalUrl) throw new Error("PayPal did not return an approval URL.");
+    if (!paypalOrder.id || (!card && !approvalUrl)) throw new Error("PayPal did not return an approval URL.");
 
     const persisted = await persistPayPalOrderId(record, paypalOrder.id);
     if (!persisted.ok) throw new Error(persisted.error);
@@ -105,7 +131,7 @@ async function createPayPalOrder(req, res) {
     if (activeOrder.paypal_order_id !== paypalOrder.id) {
       const existing = await paypalFetch(`/v2/checkout/orders/${encodeURIComponent(activeOrder.paypal_order_id)}`);
       const existingApproval = approvalLink(existing);
-      if (!existingApproval) throw new Error("A concurrent payment request created an active PayPal order. Please retry.");
+      if (!card && !existingApproval) throw new Error("A concurrent payment request created an active PayPal order. Please retry.");
       return res.status(200).json(paypalResponse(existing, activeOrder, stored.amount, existingApproval, true));
     }
     return res.status(200).json(paypalResponse(paypalOrder, activeOrder, stored.amount, approvalUrl, false));
@@ -129,7 +155,11 @@ async function capturePayPalOrder(req, res) {
 
     const paypalOrder = await paypalFetch(`/v2/checkout/orders/${encodeURIComponent(paypalOrderId)}`);
     validatePayPalCapture({ record, internalOrderId, paypalOrderId, paypalOrder });
-    const capture = await paypalFetch(`/v2/checkout/orders/${encodeURIComponent(paypalOrderId)}/capture`, { method: "POST", body: "{}" });
+    if (paypalOrder.status !== "COMPLETED") {
+      requireLiveTax(record);
+      await validateLiveShipping(record);
+    }
+    const capture = paypalOrder.status === "COMPLETED" ? paypalOrder : await paypalFetch(`/v2/checkout/orders/${encodeURIComponent(paypalOrderId)}/capture`, { method: "POST", headers: { "PayPal-Request-Id": paypalRequestId("capture", record.internal_order_id) }, body: "{}" });
     if (clean(capture.status, 40) !== "COMPLETED") throw new Error(`PayPal payment is ${clean(capture.status, 40) || "not complete"}.`);
 
     const payment = capture.purchase_units?.[0]?.payments?.captures?.[0] || {};
@@ -180,7 +210,7 @@ async function handlePayPalWebhook(req, res) {
 
 async function findOrderByInternalId(internalOrderId) {
   const query = new URLSearchParams({
-    select: "id,internal_order_id,order_number,title,quantity,payment_status,status,payment_provider,currency,subtotal,shipping_amount,tax_amount,amount,delivery_address,customer_name,customer_email,customer_phone,description,paypal_order_id,paypal_capture_id,paid_at,created_at,updated_at",
+    select: "id,internal_order_id,order_number,title,quantity,payment_status,status,payment_provider,currency,subtotal,shipping_amount,tax_amount,amount,delivery_address,customer_name,customer_email,customer_phone,description,paypal_order_id,paypal_capture_id,paid_at,created_at,updated_at,paypal_create_started_at,shipping_quote,tax_quote",
     internal_order_id: `eq.${internalOrderId}`,
     type: "eq.order",
     limit: "1",
@@ -195,7 +225,7 @@ async function findOrderByInternalId(internalOrderId) {
 
 async function findOrderByNumber(orderNumber) {
   const query = new URLSearchParams({
-    select: "id,internal_order_id,order_number,title,quantity,payment_status,status,payment_provider,currency,subtotal,shipping_amount,tax_amount,amount,delivery_address,customer_name,customer_email,customer_phone,description,paypal_order_id,paypal_capture_id,paid_at,created_at,updated_at",
+    select: "id,internal_order_id,order_number,title,quantity,payment_status,status,payment_provider,currency,subtotal,shipping_amount,tax_amount,amount,delivery_address,customer_name,customer_email,customer_phone,description,paypal_order_id,paypal_capture_id,paid_at,created_at,updated_at,paypal_create_started_at,shipping_quote,tax_quote",
     order_number: `eq.${clean(orderNumber, 80)}`,
     type: "eq.order",
     limit: "1",
@@ -249,69 +279,26 @@ async function persistPaidCapture(record, captureId) {
   return { ok: false, error: "Could not persist the verified PayPal capture." };
 }
 
-async function sendPaidNotificationsOnce(record, req) {
-  if (!emailNotificationsConfigured(process.env)) return { sent: false, warning: "Paid-order email notifications are disabled until an approved provider key and sender are configured; payment remains paid." };
-  if (!canSendPaidNotifications(record)) return { sent: false, warning: "Paid-order email was skipped because the durable capture is not available." };
-  if (paidEmailWasAttempted(record)) return { sent: false, warning: "" };
-  const note = `${EMAIL_ATTEMPT_MARKER}: ${new Date().toISOString()}`;
-  const marked = await markEmailAttempt(record, note);
-  if (!marked) return { sent: false, warning: "" };
+async function sendPaidNotificationsOnce(record) {
   try {
-    await sendCustomerConfirmationEmail(record, req);
-    await sendBusinessNotificationEmail(record);
+    const sandbox = process.env.PAYPAL_ENVIRONMENT !== "live";
+
+    const notification = {
+      ...record,
+      title: sandbox
+        ? "[SANDBOX - PRUEBA] " + record.title
+        : record.title
+    };
+
+    await sendGoogleOrderEmail(notification);
     return { sent: true, warning: "" };
   } catch (error) {
-    await appendEmailError(record, error);
-    return { sent: false, warning: "Payment is paid; email delivery failed and was recorded." };
+    console.error("Google paid-order notification failed");
+    return {
+      sent: false,
+      warning: "Payment is paid; email notification failed."
+    };
   }
-}
-
-async function markEmailAttempt(record, note) {
-  const description = clean([record.description, note].filter(Boolean).join("\n\n"), 5000);
-  const marker = encodeURIComponent(`*${EMAIL_ATTEMPT_MARKER}*`);
-  const response = await supabaseFetch(`${TABLE}?id=eq.${encodeURIComponent(record.id)}&description=not.ilike.${marker}`, {
-    method: "PATCH",
-    headers: { Prefer: "return=minimal,count=exact" },
-    body: JSON.stringify({ description, updated_at: new Date().toISOString() }),
-  });
-  return response.ok && rowsWereUpdated(response);
-}
-
-async function appendEmailError(record, error) {
-  const description = clean([record.description, `Payment email delivery failed: ${clean(error?.message, 300)}`].filter(Boolean).join("\n\n"), 5000);
-  await supabaseFetch(`${TABLE}?id=eq.${encodeURIComponent(record.id)}`, {
-    method: "PATCH",
-    headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({ description, updated_at: new Date().toISOString() }),
-  }).catch(() => null);
-}
-
-async function sendCustomerConfirmationEmail(record, req) {
-  if (!record.customer_email) return;
-  const message = buildCustomerReceipt(record, publicBaseUrl(req));
-  await sendResendEmail({
-    to: record.customer_email,
-    replyTo: SUPPORT_EMAIL,
-    ...message,
-  });
-}
-
-async function sendBusinessNotificationEmail(record) {
-  const message = buildAdminNotification(record);
-  await sendResendEmail({
-    to: process.env.ADMIN_NOTIFICATION_EMAIL || SUPPORT_EMAIL,
-    replyTo: record.customer_email || undefined,
-    ...message,
-  });
-}
-
-async function sendResendEmail(message) {
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL || DEFAULT_FROM_EMAIL, to: message.to, ...(message.replyTo ? { reply_to: message.replyTo } : {}), subject: message.subject, html: message.html }),
-  });
-  if (!response.ok) throw new Error("Resend rejected the paid-order notification.");
 }
 
 async function updateMemberSubscription(event) {
@@ -343,4 +330,13 @@ async function supabaseFetch(path, options = {}) {
   try {
     return await fetch(`${baseUrl}/rest/v1/${path}`, { ...options, signal: controller.signal, headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(options.headers || {}) } });
   } finally { clearTimeout(timeout); }
+}
+
+function paypalRequestId(operation, id) { return createHash("sha256").update(`${operation}:${process.env.PAYPAL_ENVIRONMENT || "sandbox"}:${id}`).digest("hex").slice(0, 36); }
+
+async function validateLiveShipping(record) {
+  if (process.env.PAYPAL_ENVIRONMENT !== "live") return;
+  const q = record.shipping_quote;
+  const rate = q && estimateExistingRate(q.packaging, q.method, record.delivery_address);
+  if (process.env.NEXTPRINT_OWN_SHIPPING_APPROVED !== "true" || !q || q.environment !== "live" || q.verification !== "merchant-tariff" || q.serviceToken !== "own-tariff-v1" || q.currency !== "USD" || !rate || Math.round(rate.shipping * 100) !== Math.round(Number(record.shipping_amount) * 100) || Math.round(Number(q.amount) * 100) !== Math.round(Number(record.shipping_amount) * 100)) throw new Error("A valid store shipping tariff is required.");
 }

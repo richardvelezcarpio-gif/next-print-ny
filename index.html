@@ -21,6 +21,8 @@
     <link rel="stylesheet" href="styles.css?v=20260702-mobile-cleanup" />
     <link rel="stylesheet" href="full-wide.css?v=20260621-full-wide" />
     <link rel="stylesheet" href="membership.css?v=20260622-membership" />
+    <link rel="stylesheet" href="v4-home.css?v=20261130" />
+    <link rel="stylesheet" href="v4-cinematic.css?v=20261130-42" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -59,8 +61,54 @@
       }
     </script>
   </head>
-  <body class="home-page">
+  <body class="home-page v4-home-page">
     <div class="page-shell">
+      <header class="v4-header">
+        <a class="v4-brand" href="index.html" aria-label="Next Print NY home"><img src="assets/logo.png" alt="Next Print NY" /></a>
+        <button class="v4-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="v4-menu"><span></span><span></span><span></span></button>
+        <nav id="v4-menu" class="v4-menu" aria-label="Main navigation">
+          <a class="active" href="index.html" data-v4-en="Home" data-v4-es="Inicio">Home</a>
+          <a href="about.html" data-v4-en="About Us" data-v4-es="Nosotros">About Us</a>
+          <a href="contact.html" data-v4-en="Contact" data-v4-es="Contacto">Contact</a>
+          <a class="v4-nextversa-mobile" href="https://www.nextversa.com/" target="_blank" rel="noopener noreferrer" data-v4-en="Back to Nextversa" data-v4-es="Volver a Nextversa">Back to Nextversa</a>
+        </nav>
+        <div class="v4-header-actions">
+          <div class="v4-language-switch" aria-label="Change language"><button type="button" class="active" data-v4-language="en">EN</button><button type="button" data-v4-language="es">ES</button></div>
+          <a class="v4-cart" href="print-products-checkout.html" aria-label="Open cart" title="Cart"><span aria-hidden="true">⌑</span><b data-v4-en="Cart" data-v4-es="Carrito">Cart</b></a>
+          <a class="v4-nextversa" href="https://www.nextversa.com/" target="_blank" rel="noopener noreferrer"><span data-v4-en="Back to" data-v4-es="Volver a">Back to</span> Nextversa <i>↗</i></a>
+        </div>
+      </header>
+
+      <main class="v4-main">
+        <section class="v4-hero">
+          <div class="v4-hero-copy">
+            <p class="v4-kicker"><span></span><b data-v4-en="Nationwide large format printing" data-v4-es="Impresión de gran formato nacional">Nationwide large format printing</b></p>
+            <h1 data-v4-en="YOUR BRAND.<br><em>YOUR IMPACT.</em>" data-v4-es="TU MARCA.<br><em>TU IMPACTO.</em>">YOUR BRAND.<br><em>YOUR IMPACT.</em></h1>
+            <p class="v4-subtitle" data-v4-en="Professional Signs, Banners & Large Format Printing." data-v4-es="Letreros, banners e impresión profesional de gran formato.">Professional Signs, Banners & Large Format Printing.</p>
+            <p class="v4-tagline" data-v4-en="Design. Print. Stand Out." data-v4-es="Diseña. Imprime. Destaca.">Design. Print. Stand Out.</p>
+            <div class="v4-hero-actions"><a class="v4-primary" href="#products" data-v4-en="Explore Products <span>→</span>" data-v4-es="Explorar productos <span>→</span>">Explore Products <span>→</span></a><a class="v4-text-link" href="contact.html" data-v4-en="Request a special quote" data-v4-es="Solicitar cotización especial">Request a special quote</a></div>
+            <div class="v4-hero-meta"><span data-v4-en="Serving all 50 states + Washington, D.C." data-v4-es="Servicio en los 50 estados + Washington, D.C.">Serving all 50 states + Washington, D.C.</span><span>✦</span><span data-v4-en="Built for bold brands" data-v4-es="Creado para marcas que destacan">Built for bold brands</span></div>
+          </div>
+          <div class="v4-hero-art v42-art" role="img" aria-label="Mimaki CJV300-160 Plus printing scene"><div class="v42-camera" aria-hidden="true"><div class="v42-halo"></div><div class="v42-floor"></div><div class="v42-orbit"></div><div class="v42-orbit v42-orbit-two"></div><div class="v42-beam"></div><div class="v42-machine"><img src="assets/v4/mimaki-hero.png" alt="" /><div class="v42-ink"></div></div><img class="v42-product v42-banner" src="assets/v4/banner-3d.png" alt="" /><img class="v42-product v42-stickers" src="assets/v4/stickers-3d.png" alt="" /><img class="v42-product v42-sign" src="assets/v4/sign-3d.png" alt="" /></div><div class="v42-caption"><b>MIMAKI</b><span>CJV300-160 PLUS</span></div></div>
+        </section>
+
+        <section id="products" class="v4-products" aria-labelledby="v4-products-title">
+          <div class="v4-section-heading"><p data-v4-en="WHAT WE MAKE" data-v4-es="LO QUE PRODUCIMOS">WHAT WE MAKE</p><h2 id="v4-products-title" data-v4-en="Print that takes up space <em>in their minds.</em>" data-v4-es="Impresión que ocupa espacio <em>en su mente.</em>">Print that takes up space <em>in their minds.</em></h2></div>
+          <div class="v4-product-grid v4-cinematic-grid">
+            <a class="v4-product-card v4-cinematic-card v4-card-banners" href="print-products-upload.html?product=Banner%2024x36&amp;quantity=1&amp;price=23.95&amp;memberPrice=18.95&amp;details=Size%3A%2024%20x%2036%0AMaterial%3A%2013%20oz.%20Standard%20Vinyl%0ATreatment%3A%20None"><div class="v4-scene"><i class="v4-scene-glow"></i><i class="v4-scene-orbit"></i><img src="assets/v4/banner-3d.png" alt="3D vinyl banner roll" /></div><div class="v4-card-copy"><span>01</span><h3 data-v4-en="Banners" data-v4-es="Banners">Banners</h3><p data-v4-en="Large-format impact, built to move attention." data-v4-es="Impacto de gran formato que atrae miradas.">Large-format impact, built to move attention.</p><small data-v4-en="Vinyl · Mesh · Event banners" data-v4-es="Vinilo · Malla · Banners para eventos">Vinyl · Mesh · Event banners</small><b data-v4-en="Shop Now →" data-v4-es="Comprar →">Shop Now →</b></div></a>
+            <a class="v4-product-card v4-cinematic-card v4-card-signs" href="print-products-upload.html?product=Yard%20Sign&amp;quantity=1&amp;price=33.95&amp;memberPrice=26.99&amp;details=Size%3A%2018%20x%2024%0AMaterial%3A%204%20mm%20Coroplast%20Board%0AFront%20Side%3A%20Full%20Color%0ABack%20Side%3A%20No%20Printing"><div class="v4-scene"><i class="v4-scene-glow"></i><i class="v4-scene-orbit"></i><img src="assets/v4/sign-3d.png" alt="3D custom yard sign" /></div><div class="v4-card-copy"><span>02</span><h3 data-v4-en="Signs" data-v4-es="Letreros">Signs</h3><p data-v4-en="Make your message impossible to miss." data-v4-es="Haz imposible ignorar tu mensaje.">Make your message impossible to miss.</p><small data-v4-en="Yard · Aluminum · Outdoor" data-v4-es="Jardín · Aluminio · Exterior">Yard · Aluminum · Outdoor</small><b data-v4-en="Shop Now →" data-v4-es="Comprar →">Shop Now →</b></div></a>
+            <a class="v4-product-card v4-cinematic-card" href="quote.html?product=Window%20Graphics"><div class="v4-scene"><i class="v4-scene-glow"></i><i class="v4-scene-orbit"></i><img src="assets/v4/window-graphics-3d.png" alt="3D window graphics installation" /></div><div class="v4-card-copy"><span>03</span><h3 data-v4-en="Window Graphics" data-v4-es="Gráficos para ventanas">Window Graphics</h3><p data-v4-en="Turn every pane into a brand moment." data-v4-es="Convierte cada ventana en un momento de marca.">Turn every pane into a brand moment.</p><small data-v4-en="Storefront · Frosted · Perforated" data-v4-es="Vitrina · Esmerilado · Perforado">Storefront · Frosted · Perforated</small><b data-v4-en="Request a Quote →" data-v4-es="Solicitar cotización →">Request a Quote →</b></div></a>
+            <a class="v4-product-card v4-cinematic-card" href="quote.html?product=Vehicle%20Graphics"><div class="v4-scene"><i class="v4-scene-glow"></i><i class="v4-scene-orbit"></i><img src="assets/v4/vehicle-graphics-3d.png" alt="3D vehicle graphics" /></div><div class="v4-card-copy"><span>04</span><h3 data-v4-en="Vehicle Graphics" data-v4-es="Gráficos para vehículos">Vehicle Graphics</h3><p data-v4-en="A moving canvas for your business." data-v4-es="Un lienzo en movimiento para tu negocio.">A moving canvas for your business.</p><small data-v4-en="Lettering · Fleet · Decals" data-v4-es="Letras · Flotilla · Calcomanías">Lettering · Fleet · Decals</small><b data-v4-en="Request a Quote →" data-v4-es="Solicitar cotización →">Request a Quote →</b></div></a>
+            <a class="v4-product-card v4-cinematic-card" href="print-products-upload.html?product=Stickers%20round%202%22&amp;quantity=100&amp;price=52.00&amp;memberPrice=42.25&amp;details=Size%3A%202%20inch%20round%0APaper%20Stock%3A%20Premium%20Sticker%0ACoating%3A%20Full%20Color"><div class="v4-scene"><i class="v4-scene-glow"></i><i class="v4-scene-orbit"></i><i class="v4-paper-stack"></i><img src="assets/v4/stickers-3d.png" alt="3D vinyl stickers and decals" /></div><div class="v4-card-copy"><span>05</span><h3 data-v4-en="Stickers & Decals" data-v4-es="Stickers y calcomanías">Stickers & Decals</h3><p data-v4-en="Small formats. Unforgettable finish." data-v4-es="Formatos pequeños. Acabado inolvidable.">Small formats. Unforgettable finish.</p><small data-v4-en="Die-cut · Labels · Vinyl" data-v4-es="Corte especial · Etiquetas · Vinilo">Die-cut · Labels · Vinyl</small><b data-v4-en="Shop Now →" data-v4-es="Comprar →">Shop Now →</b></div></a>
+            <a class="v4-product-card v4-cinematic-card" href="quote.html?product=Wall%20and%20Floor%20Graphics"><div class="v4-scene"><i class="v4-scene-glow"></i><i class="v4-scene-orbit"></i><img src="assets/v4/wall-floor-3d.png" alt="3D wall and floor graphics" /></div><div class="v4-card-copy"><span>06</span><h3 data-v4-en="Wall & Floor Graphics" data-v4-es="Gráficos de pared y piso">Wall & Floor Graphics</h3><p data-v4-en="Bring physical spaces into your visual world." data-v4-es="Lleva los espacios físicos a tu mundo visual.">Bring physical spaces into your visual world.</p><small data-v4-en="Murals · Floor vinyl · Wayfinding" data-v4-es="Murales · Vinilo para pisos · Señalización">Murals · Floor vinyl · Wayfinding</small><b data-v4-en="Request a Quote →" data-v4-es="Solicitar cotización →">Request a Quote →</b></div></a>
+            <a class="v4-product-card v4-cinematic-card" href="print-products-upload.html?product=Retractable%20Banner%2022x80&amp;quantity=1&amp;price=149.95&amp;memberPrice=120.00&amp;details=Size%3A%2022%20x%2080%0ADisplay%20Options%3A%20Stand%20%2B%201%20Banner%0AFront%20Side%3A%20Full%20Color%0ABanner%20Stand%3A%20Standard%20Retractable"><div class="v4-scene"><i class="v4-scene-glow"></i><i class="v4-scene-orbit"></i><img src="assets/v4/displays-3d.png" alt="3D retractable display and poster" /></div><div class="v4-card-copy"><span>07</span><h3 data-v4-en="Displays & Posters" data-v4-es="Displays y pósteres">Displays & Posters</h3><p data-v4-en="Show up ready for the moment." data-v4-es="Llega listo para el momento.">Show up ready for the moment.</p><small data-v4-en="Retractable · Posters · Trade shows" data-v4-es="Retráctiles · Pósteres · Ferias">Retractable · Posters · Trade shows</small><b data-v4-en="Shop Now →" data-v4-es="Comprar →">Shop Now →</b></div></a>
+            <a class="v4-product-card v4-cinematic-card v4-card-commercial" href="print-products-upload.html?product=Business%20Cards&amp;quantity=100&amp;price=35.00&amp;memberPrice=25.75&amp;details=Size%3A%203.75%20x%202.25%20with%20bleed%0APaper%20Stock%3A%2014%20pt.%20Cardstock%0ACoating%3A%20High%20Gloss"><div class="v4-scene v4-scene-commercial"><i class="v4-scene-glow"></i><i class="v4-scene-orbit"></i><img src="assets/v4/commercial-printing-3d.png" alt="3D custom business cards, flyers and brochures" /></div><div class="v4-card-copy"><span>08</span><h3 data-v4-en="Commercial Printing" data-v4-es="Impresión comercial">Commercial Printing</h3><p data-v4-en="Every detail, professionally on brand." data-v4-es="Cada detalle, profesionalmente en tu marca.">Every detail, professionally on brand.</p><small data-v4-en="Cards · Flyers · Brochures" data-v4-es="Tarjetas · Volantes · Folletos">Cards · Flyers · Brochures</small><b data-v4-en="Shop Now →" data-v4-es="Comprar →">Shop Now →</b></div></a>
+          </div>
+        </section>
+        <section class="v4-process" aria-labelledby="v4-process-title"><div class="v4-section-heading"><p data-v4-en="SIMPLE BY DESIGN" data-v4-es="SIMPLE POR DISEÑO">SIMPLE BY DESIGN</p><h2 id="v4-process-title" data-v4-en="From idea to <em>impact.</em>" data-v4-es="De la idea al <em>impacto.</em>">From idea to <em>impact.</em></h2></div><div class="v4-steps"><article><b>01</b><h3 data-v4-en="Choose" data-v4-es="Elige">Choose</h3><p data-v4-en="Find the format built for your message." data-v4-es="Encuentra el formato para tu mensaje.">Find the format built for your message.</p></article><article><b>02</b><h3 data-v4-en="Customize" data-v4-es="Personaliza">Customize</h3><p data-v4-en="Upload artwork or request help." data-v4-es="Sube tu diseño o solicita ayuda.">Upload artwork or request help.</p></article><article><b>03</b><h3 data-v4-en="Order" data-v4-es="Ordena">Order</h3><p data-v4-en="Confirm your details and bring your brand to life." data-v4-es="Confirma los detalles y da vida a tu marca.">Confirm your details and bring your brand to life.</p></article></div></section>
+        <section class="v4-quote"><div><p data-v4-en="CUSTOM PROJECT?" data-v4-es="¿PROYECTO ESPECIAL?">CUSTOM PROJECT?</p><h2 data-v4-en="Big format deserves a <em>real conversation.</em>" data-v4-es="El gran formato merece una <em>conversación real.</em>">Big format deserves a <em>real conversation.</em></h2><span data-v4-en="Custom sizes, special materials and high-impact installations." data-v4-es="Tamaños personalizados, materiales especiales e instalaciones de alto impacto.">Custom sizes, special materials and high-impact installations.</span></div><div class="v4-quote-actions"><a class="v4-primary" href="contact.html" data-v4-en="Contact Our Team <span>→</span>" data-v4-es="Contactar al equipo <span>→</span>">Contact Our Team <span>→</span></a><a href="https://www.nextcustomshirts.com/" target="_blank" rel="noopener noreferrer" data-v4-en="Need custom shirts?" data-v4-es="¿Necesitas camisetas personalizadas?">Need custom shirts?</a></div></section>
+      </main>
+      <footer class="v4-footer"><a class="v4-brand" href="index.html"><img src="assets/logo-clear.svg" alt="Next Print NY" /></a><p data-v4-en="Visual printing for brands that refuse to blend in." data-v4-es="Impresión visual para marcas que se niegan a pasar desapercibidas.">Visual printing for brands that refuse to blend in.</p><div><a href="terms.html" data-v4-en="Terms" data-v4-es="Términos">Terms</a><a href="privacy.html" data-v4-en="Privacy" data-v4-es="Privacidad">Privacy</a><a href="https://www.nextcustomshirts.com/" target="_blank" rel="noopener noreferrer">Next Custom Shirts ↗</a><a href="https://www.nextversa.com/" target="_blank" rel="noopener noreferrer">Nextversa ↗</a></div><small data-v4-en="A NEXTVERSA COMPANY. · © 2026 Next Print NY" data-v4-es="UNA EMPRESA DE NEXTVERSA. · © 2026 Next Print NY">A NEXTVERSA COMPANY. · © 2026 Next Print NY</small></footer>
       <section class="reseller-strip" aria-label="Reseller program">
         <div>
           <strong data-i18n="home.reseller.title">🔥 Reseller Program Available</strong>
@@ -100,7 +148,7 @@
         <section class="np-member-hero" aria-label="Next Print NY membership">
           <div class="np-member-copy">
             <p class="np-stars">★★★★★ <span>Trusted by 500+ Business Owners</span></p>
-            <h1>Printing Made Simple.</h1>
+            <div class="np-legacy-hero-title">Printing Made Simple.</div>
             <p class="np-hero-lead">Professional printing, signs and apparel for New York businesses.</p>
             <div class="np-member-perks">
               <span>Wholesale Pricing</span>
@@ -323,6 +371,7 @@
         });
       })();
     </script>
-    <script src="script.js?v=20260610-1015"></script>
+    <script src="script.js?v=20261130-v482"></script>
+    <script src="v4-home.js?v=20261130-42"></script>
   </body>
 </html>

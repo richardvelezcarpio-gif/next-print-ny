@@ -1,5 +1,8 @@
+import { calculateTaxQuote } from "../lib/tax-engine.js";
+import { resolvePackaging, estimateExistingRate } from "../lib/shipping-engine.js";
+import zipStates from "../lib/us-zip-states.js";
 import { catalogPriceFor, memberCatalogPriceFor } from "../lib/printing-prices.js";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 import { normalizeSupabaseSecret, normalizeSupabaseUrl } from "../lib/supabase-url.js";
 
 const TO_EMAIL = "nextprintny@gmail.com";
@@ -13,8 +16,18 @@ export default async function handler(req, res) {
   }
 
   const order = sanitizeOrder(req.body || {});
+  const attemptId = String(req.body?.checkoutAttemptId || "");
+  if (attemptId && !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(attemptId)) return res.status(400).json({ error: "Invalid checkout attempt." });
   const catalogPrice = catalogPriceFor(order.product, order.quantity, order.details);
   const memberCatalogPrice = memberCatalogPriceFor(order.product, order.quantity, order.details);
+
+  const isQuote = new URL(req.url, "http://localhost").searchParams.get("action") === "quote";
+  if (isQuote) {
+    if (!order.product || !catalogPrice) return res.status(400).json({ error: "Invalid catalog product or quantity" });
+    const pricing = await calculateServerTotal(order, catalogPrice);
+    if (!pricing.available) return res.status(400).json({ error: pricing.error });
+    return res.status(200).json({ ok: true, ...pricing, estimated: pricing.estimated });
+  }
 
   if (!order.name || !order.phone || !order.service || !order.details) {
     res.status(400).json({ error: "Missing required fields" });
@@ -26,7 +39,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  const pricing = calculateServerTotal(order, catalogPrice);
+  const pricing = await calculateServerTotal(order, catalogPrice);
   if (!pricing.available) return res.status(400).json({ error: pricing.error });
   order.budget = `$${pricing.total.toFixed(2)}`;
   order.shipping = pricing;
@@ -41,12 +54,12 @@ export default async function handler(req, res) {
   const internalOrderId = randomUUID();
 
   try {
-    const saveResult = await saveOrderRecord(order, orderNumber, internalOrderId);
+    const saveResult = await saveOrderRecord(order, orderNumber, internalOrderId, attemptId);
     if (!saveResult.saved) throw new Error(saveResult.warning || "Could not persist order before payment.");
 
     res.status(200).json({
       ok: true,
-      orderNumber,
+      orderNumber: saveResult.orderNumber || orderNumber,
       internalOrderId: saveResult.internalOrderId,
       amount: pricing.total,
       subtotal: pricing.subtotal,
@@ -188,7 +201,7 @@ async function sendResendEmail(apiKey, message) {
   return response.json();
 }
 
-async function saveOrderRecord(order, orderNumber, internalOrderId) {
+async function saveOrderRecord(order, orderNumber, internalOrderId, attemptId) {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return { saved: false, warning: "Supabase not configured" };
   }
@@ -229,6 +242,8 @@ async function saveOrderRecord(order, orderNumber, internalOrderId) {
     description,
     subtotal: order.shipping.subtotal,
     shipping_amount: order.shipping.shipping,
+    shipping_quote: order.shipping.quote || null,
+    tax_quote: order.shipping.taxQuote,
     tax_amount: order.shipping.tax,
     amount: order.shipping.total,
     delivery_address: {
@@ -250,6 +265,15 @@ async function saveOrderRecord(order, orderNumber, internalOrderId) {
 
   const baseUrl = normalizeSupabaseUrl(process.env.SUPABASE_URL);
   const key = normalizeSupabaseSecret(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  if (attemptId) {
+    record.checkout_attempt_id = attemptId;
+    record.checkout_attempt_hash = createHash("sha256").update(JSON.stringify({
+      name: order.name, phone: order.phone, email: order.email.toLowerCase(), service: order.service,
+      product: order.product, quantity: order.quantity, details: order.details, fulfillment: order.fulfillment,
+      address: order.address, files: order.files, subtotal: order.shipping.subtotal,
+      shipping: order.shipping.shipping, tax: order.shipping.tax, total: order.shipping.total
+    })).digest("hex");
+  }
   const response = await fetch(`${baseUrl}/rest/v1/business_records`, {
     method: "POST",
     headers: {
@@ -262,8 +286,18 @@ async function saveOrderRecord(order, orderNumber, internalOrderId) {
   });
 
   if (!response.ok) {
-    const data = await response.text();
-    return { saved: false, warning: data || "Could not save order" };
+    const data = await response.json().catch(() => ({}));
+    if (attemptId && data.code === "23505") {
+      const query = new URLSearchParams({ checkout_attempt_id: `eq.${attemptId}`, select: "internal_order_id,order_number,payment_status,checkout_attempt_hash", limit: "1" });
+      const existingResponse = await fetch(`${baseUrl}/rest/v1/business_records?${query}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+      const rows = await existingResponse.json().catch(() => []);
+      const existing = Array.isArray(rows) ? rows[0] : null;
+      if (!existingResponse.ok || !existing || existing.checkout_attempt_hash !== record.checkout_attempt_hash || !["pending_payment", "payment_failed"].includes(existing.payment_status)) {
+        return { saved: false, warning: "Checkout attempt cannot be reused. Review the existing order." };
+      }
+      return { saved: true, warning: "", internalOrderId: existing.internal_order_id, orderNumber: existing.order_number };
+    }
+    return { saved: false, warning: "Could not save order." };
   }
 
   // The server generated this UUID and submitted it in the insert, so a minimal response
@@ -325,33 +359,37 @@ function normalizeFulfillment(value) {
   return "";
 }
 
-function calculateServerTotal(order, catalogPrice) {
+async function calculateServerTotal(order, catalogPrice) {
   const street = order.address.street;
   const city = order.address.city;
   const state = String(order.address.state || "").trim().toUpperCase();
   const zipMatch = String(order.address.zip || "").trim().match(/^(\d{5})(?:-\d{4})?$/);
   const country = String(order.address.country || "US").trim().toUpperCase();
-  if (!street || !city || !/^[A-Z]{2}$/.test(state) || !zipMatch) return { available: false, error: "Enter a valid street address, city, state, and ZIP code." };
+  const es = order.language === "es";
+  const message = (en, spanish) => es ? spanish : en;
+  const states = new Set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split(" "));
+  if (!street || !city) return { available: false, error: message("Enter a street address and city.", "Ingresa la dirección y la ciudad.") };
+  if (!states.has(state)) return { available: false, error: message("Enter a valid US state code.", "Ingresa un código válido de estado de EE. UU.") };
+  if (!zipMatch) return { available: false, error: message("Enter a 5-digit ZIP code or ZIP+4.", "Ingresa un código ZIP de 5 dígitos o ZIP+4.") };
+  const matchingStates = zipStates[zipMatch[1]];
+  if (!matchingStates) return { available: false, error: message("This ZIP code could not be verified. Check the code or contact us.", "No se pudo verificar este código ZIP. Revísalo o contáctanos.") };
+  if (!matchingStates.includes(state)) return { available: false, error: message("The ZIP code does not match the selected state.", "El código ZIP no corresponde al estado seleccionado.") };
   if (!["US", "USA", "UNITED STATES"].includes(country)) return { available: false, error: "Shipping is currently available only within the United States." };
   const subtotal = parseMoney(catalogPrice);
   if (!(subtotal > 0)) return { available: false, error: "This product or quantity does not have a valid server price." };
-  const profile = shippingProfile(order.product);
-  if (!profile) return { available: false, error: "This product does not have a valid shipping weight." };
-  const multiplier = Math.max(1, Math.ceil(order.quantity / 5000));
-  const weight = profile.weight * multiplier;
-  const shipping = roundMoney(profile.base + weight * profile.perLb + (order.fulfillment === "express" ? profile.express : 0));
-  const tax = roundMoney(subtotal * 0.08875);
-  return { available: true, zip: zipMatch[1], subtotal, weight, shipping, tax, total: roundMoney(subtotal + shipping + tax), method: order.fulfillment || "standard" };
-}
-
-function shippingProfile(product) {
-  const name = String(product || "").toLowerCase();
-  if (/business card|sticker/.test(name)) return { weight: 2, base: 8, perLb: 1.1, express: 18 };
-  if (/flyer|door hanger/.test(name)) return { weight: 5, base: 8, perLb: 1.1, express: 18 };
-  if (/menu|brochure|invoice/.test(name)) return { weight: 6, base: 14, perLb: 1.4, express: 24 };
-  if (/banner|backdrop|yard sign|poster/.test(name)) return { weight: 12, base: 28, perLb: 2.2, express: 45 };
-  if (/t-shirt/.test(name)) return { weight: 3, base: 8, perLb: 1.1, express: 18 };
-  return null;
+  const packaging = resolvePackaging({ product: order.product, quantity: order.quantity });
+  if (!packaging) return { available: false, error: "This product does not have a valid shipping weight." };
+  const method = order.fulfillment === "express" ? "express" : "standard";
+  const live = process.env.PAYPAL_ENVIRONMENT === "live";
+  const rate = estimateExistingRate(packaging, method, order.address);
+  if (!rate) return { available: false, error: "This shipping method is unavailable." };
+  const { weight, shipping } = rate;
+  if (live && process.env.NEXTPRINT_OWN_SHIPPING_APPROVED !== "true") return { available: false, error: "Store shipping tariffs require merchant approval." };
+  const quote = { provider: "Next Print NY", service: method, serviceToken: "own-tariff-v1", rateId: "own-tariff-v1", amount: shipping, currency: "USD", environment: live ? "live" : "sandbox", expiresAt: new Date(Date.now() + 86400000).toISOString(), verification: "merchant-tariff", packaging, method };
+  const taxQuote = calculateTaxQuote({ subtotal, shipping, address: order.address, product: order.product, quantity: order.quantity, environment: process.env.PAYPAL_ENVIRONMENT });
+  if (taxQuote.status !== (live ? "configured" : "estimated")) return { available: false, error: message("Verified tax determination is required.", "Se requiere una determinación fiscal verificada.") };
+  const tax = taxQuote.taxCents / 100;
+  return { available: true, zip: zipMatch[1], subtotal, weight, shipping, tax, total: taxQuote.totalCents / 100, method, estimated: !live, taxEstimated: !live, taxQuote, quote: quote && { provider: quote.provider, service: quote.service, serviceToken: quote.serviceToken, rateId: quote.rateId, amount: quote.amount, currency: quote.currency, environment: quote.environment, expiresAt: quote.expiresAt, verification: quote.verification, packaging: quote.packaging, method } };
 }
 
 function roundMoney(value) { return Math.round(Number(value) * 100) / 100; }

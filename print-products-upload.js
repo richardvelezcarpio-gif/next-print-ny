@@ -129,7 +129,7 @@ function renderUploadOrder() {
   if (orderDateNode) orderDateNode.value = orderDate;
   if (dueDateNode) dueDateNode.value = dueDate;
   if (priceNode) priceNode.value = money(currentRetailPrice);
-  if (totalNode) totalNode.textContent = money(displayPrice);
+  if (totalNode) totalNode.textContent = money(currentRetailPrice);
   if (retailPriceNode) retailPriceNode.textContent = money(currentRetailPrice);
   if (memberPriceNode) memberPriceNode.textContent = money(displayPrice);
   if (savingsNode) savingsNode.textContent = money(currentSavings);
@@ -153,7 +153,7 @@ function renderOptionsForm() {
   const displayProduct = selectedProduct?.name || product;
   const rows = optionRowsFor(displayProduct);
   detailsNode.innerHTML = rows
-    .filter((row) => row?.value || row?.options)
+    .filter((row) => !/price|savings/i.test(row.key) && (row?.value || row?.options))
     .map((row) => optionRowHtml(row))
     .join("");
 
@@ -382,7 +382,7 @@ function productCopy(name) {
   if (value.includes("backdrop")) return "Large branded backdrops for events, photos, stages, pop-ups, and displays.";
   if (value.includes("banner") || value.includes("vinyl")) return "Large format printing for storefronts, events, promotions, and brand visibility.";
   if (value.includes("yard")) return "Durable yard signs for campaigns, real estate, events, and local advertising.";
-  return "Review your print order, compare member savings, and choose design online or file upload.";
+  return "Review your print order and upload your print-ready file.";
 }
 
 function productAssets(name) {
@@ -455,7 +455,7 @@ function normalizeOptions(options) {
 
 function deliveryNote(name) {
   return memberFreeShippingEligible(name)
-    ? "Ready in 3 business days. Member free shipping on eligible products in the East USA."
+    ? "Ready in 3 business days. Shipping is calculated at checkout."
     : "Ready in 3 business days. Shipping is calculated by size and delivery area.";
 }
 

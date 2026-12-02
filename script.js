@@ -1506,9 +1506,9 @@ function createQuickActionBar() {
       <span class="quick-icon" aria-hidden="true">☎</span>
       <span data-i18n="quick.call">Call</span>
     </a>
-    <a href="https://wa.me/12393337935" target="_blank" rel="noreferrer">
-      <span class="quick-icon" aria-hidden="true">WA</span>
-      <span data-i18n="quick.whatsapp">WhatsApp</span>
+    <a href="/quote.html">
+      <span class="quick-icon" aria-hidden="true">✉</span>
+      <span>Request a quote</span>
     </a>
     <a href="order.html">
       <span class="quick-icon" aria-hidden="true">+</span>
@@ -1546,7 +1546,7 @@ function createFloatingWhatsApp() {
   launcher.hidden = true;
   launcher.setAttribute("data-i18n-aria-label", "floatingWhatsapp.open");
   launcher.setAttribute("aria-label", "Open WhatsApp assistance");
-  launcher.innerHTML = '<span aria-hidden="true">WA</span>';
+  launcher.innerHTML = '<span aria-hidden="true">✉</span>';
 
   const setCollapsed = (collapsed) => {
     panel.hidden = collapsed;
@@ -1879,7 +1879,7 @@ function toLocalDateValue(date) {
 }
 
 createQuickActionBar();
-createFloatingWhatsApp();
+// V4.8: WhatsApp launcher retired.
 applyLanguage(customerMemory.language || currentLanguage);
 renderConversationHistory();
 
@@ -1891,3 +1891,5 @@ new MutationObserver((records) => {
     else if (node.nodeType === Node.ELEMENT_NODE) applyPresentationTranslations(node);
   }));
 }).observe(document.body, { childList: true, subtree: true });
+
+{const np48=document.createElement("script");np48.src="/v48-global.js?v=482";document.head.appendChild(np48);}

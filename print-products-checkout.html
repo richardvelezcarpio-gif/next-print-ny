@@ -9,50 +9,24 @@
     <link rel="icon" href="assets/logo.png" />
     <link rel="stylesheet" href="styles.css?v=20260702-mobile-cleanup" />
     <link rel="stylesheet" href="full-wide.css?v=20260621-full-wide" />
-  </head>
-  <body>
+  <link rel="stylesheet" href="v49-checkout.css?v=491">
+  <style>
+    .np49 [hidden] { display: none !important; }
+    .np49 .print-checkout-cost-breakdown strong { color: #e5f5ff !important; }
+    .np49 #printShippingMessage { background: #143443; color: #d9f5ff; }
+    .np49 #printShippingMessage.error { color: #ffb4b4; }
+  </style>
+</head>
+  <body class="np49">
     <div class="page-shell shirt-commerce-shell">
-      <section class="reseller-strip" aria-label="Reseller program">
-        <div>
-          <strong data-i18n="home.reseller.title">🔥 Reseller Program Available</strong>
-          <span data-i18n="home.reseller.copy">Get wholesale pricing and grow your own print business.</span>
-        </div>
-        <a href="https://wa.me/12393337935?text=I%20want%20to%20apply%20for%20the%20Next%20Print%20NY%20reseller%20program" target="_blank" rel="noreferrer" data-i18n="home.reseller.button">Apply for Wholesale</a>
-      </section>
-
-      <header class="top-nav site-main-header">
-        <a class="brand" href="index.html" aria-label="Next Print NY home">
-          <img src="assets/logo.png" alt="Next Print NY" />
-        </a>
-        <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-        <nav id="menu" class="menu" aria-label="Main navigation">
-          <a href="index.html" data-i18n="home.nav.home">Home</a>
-          <a href="banner-designer/" data-i18n="home.nav.signs">Signs & Banners</a>
-          <a href="tshirt.html" data-i18n="home.nav.shirts">T-Shirts & Apparel</a>
-          <a class="active" href="printing.html" data-i18n="home.nav.products">Print Products</a>
-          <a href="https://www.nextstudio.agency/" target="_blank" rel="noopener noreferrer" data-i18n="home.nav.websites">Websites</a>
-          <a href="tracking.html" data-i18n="tracking.nav">Track Order</a>
-          <a href="about.html" data-i18n="home.nav.about">About Us</a>
-        </nav>
-        <div class="nav-actions">
-          <a class="phone-pill" href="tel:+12393337935">239 333 7935</a>
-          <div class="language-switch" aria-label="Change language">
-            <button type="button" class="active" data-lang="en">EN</button>
-            <button type="button" data-lang="es">ES</button>
-          </div>
-        </div>
-      </header>
+      <header class="np49-header"><a href="index.html"><img src="assets/logo-clear.svg" alt="Next Print NY"></a><nav><a href="index.html" data-i18n="home.nav.home">Home</a><a href="tracking.html" data-i18n="tracking.nav">Track Order</a><a href="about.html" data-i18n="home.nav.about">About Us</a><a href="https://www.nextversa.com/">NEXT<span>VERSA</span></a></nav><div class="language-switch"><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button></div></header>
 
       <main class="shirt-checkout-page print-checkout-page">
         <section class="shirt-checkout-shell">
           <article class="shirt-checkout-intro">
             <span>Secure print products checkout</span>
-            <h1 id="printCheckoutTitle">Finish your print order</h1>
-            <p id="printCheckoutCopy">Confirm your contact and delivery details, then pay securely with card, wallet, or PayPal.</p>
+            <h1 id="printCheckoutTitle">Checkout</h1>
+            <p id="printCheckoutCopy">Complete your order as a guest.</p>
           </article>
 
           <section id="printCheckoutSuccess" class="shirt-checkout-success" hidden>
@@ -61,18 +35,18 @@
             <p>Your order number is <strong id="printPaidOrderNumber">NP-000000</strong>. We saved it in the Next Print NY admin.</p>
             <div>
               <a class="action-gradient" id="printPaidTrackLink" href="tracking.html">Track order</a>
-              <a class="outline-button" href="printing.html">Start another print order</a>
+              <a class="outline-button" href="index.html">Start another print order</a>
             </div>
           </section>
 
           <section id="printCheckoutMissing" class="shirt-checkout-missing" hidden>
-            <h2>No print product design found</h2>
-            <p>Please design or choose a print product first.</p>
-            <a class="action-gradient" href="printing.html">Choose product</a>
+            <h2>No print product selected</h2>
+            <p>Please choose a print product first.</p>
+            <a class="action-gradient" href="index.html">Choose product</a>
           </section>
 
           <section id="printCheckoutWorkspace" class="shirt-checkout-grid">
-            <aside class="shirt-checkout-summary">
+            <aside class="shirt-checkout-summary"><h2>Order summary</h2>
               <div class="shirt-checkout-preview print-checkout-preview">
                 <img id="printCheckoutPreview" alt="Print product preview" />
                 <div id="printCheckoutNameCard" class="print-checkout-name-card" hidden>
@@ -119,7 +93,7 @@
 
             <form id="printCheckoutForm" class="shirt-checkout-card">
               <section>
-                <h2>Customer information</h2>
+                <h2>Contact information</h2>
                 <div class="shirt-checkout-fields two">
                   <label>
                     Full name
@@ -137,7 +111,7 @@
               </section>
 
               <section>
-                <h2>Delivery option</h2>
+                <h2>Shipping address</h2>
                 <div class="shirt-fulfillment-options">
                   <label>
                     <input type="radio" name="fulfillment" value="standard" checked />
@@ -163,13 +137,13 @@
                   </label>
                   <label>
                     State
-                    <input name="state" type="text" autocomplete="address-level1" maxlength="2" value="NY" required />
+                    <input name="state" type="text" autocomplete="address-level1" maxlength="2" placeholder="NY" required />
                   </label>
                   <label>
                     ZIP code
                     <input name="zip" type="text" autocomplete="postal-code" required />
                   </label>
-                </div>
+                </div><label>Country<input value="United States" readonly autocomplete="country-name"></label>
               </section>
 
               <section class="stripe-checkout-panel" data-payment-provider="stripe" hidden>
@@ -183,80 +157,28 @@
               </section>
 
               <section class="embedded-paypal-panel">
-                <div>
-                  <span>Secure embedded checkout</span>
-                  <h2>Pay with PayPal</h2>
-                  <p>Use PayPal checkout if you prefer PayPal.</p>
-                </div>
-                <div id="printPayPalButtons" class="paypal-buttons-shell" aria-label="PayPal checkout buttons"></div>
-                <small>Debit or credit card appears when PayPal makes it available for this checkout.</small>
+                <h2>Credit / Debit Card</h2>
+                <p id="npCardMode">Checking payment configuration / Verificando configuración de pago…</p>
+                <div class="np-card-label">Cardholder name / Titular</div><div id="npCardName" class="np-card-field"></div>
+                <div class="np-card-label">Card number / Número</div><div id="npCardNumber" class="np-card-field"></div>
+                <div class="np-card-row"><div><div class="np-card-label">MM/YY</div><div id="npCardExpiry" class="np-card-field"></div></div><div><div class="np-card-label">CVV</div><div id="npCardCvv" class="np-card-field"></div></div></div>
+                <button id="npCardPay" class="shirt-pay-button" type="button" disabled>Pay Now / Pagar</button>
+                <small>Secure fields hosted by PayPal. ZIP data: <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>).</small>
               </section>
-
-              <button id="printPayFallback" class="action-gradient shirt-pay-button" type="submit" hidden>Open backup PayPal checkout</button>
               <p id="printCheckoutStatus" class="order-status" aria-live="polite"></p>
             </form>
           </section>
         </section>
       </main>
 
-      <footer class="footer">
-        <div class="footer-container">
-          <section class="footer-col footer-brand">
-            <img class="footer-logo" src="assets/logo-clear.svg" alt="Next Print NY" />
-            <p>Printing, Signs, Banners & Custom Design Solutions for your business, events and brand.</p>
-            <p class="ecuador-owned-badge"><img src="assets/ecuador-flag.png" alt="Ecuador flag" /> Proudly Ecuadorian-Owned</p>
-            <div class="socials">
-              <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">f</a>
-              <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">◎</a>
-              <a href="mailto:info@nextprintnyc.com" aria-label="Email">✉</a>
-            </div>
-          </section>
-
-          <section class="footer-col">
-            <h4>Quick Links</h4>
-            <a href="index.html">Main Site</a>
-            <a href="banner-designer/">Signs &amp; Banners</a>
-            <a href="banner-designer/designer">Banner Designer</a>
-            <a href="tshirt.html">T-Shirts &amp; Apparel</a>
-            <a href="printing.html">Print Products</a>
-            <a href="contact.html">Contact Us</a>
-          </section>
-
-          <section class="footer-col">
-            <h4>Services</h4>
-            <a href="printing.html#banners">Banners</a>
-            <a href="printing.html#banners">Vinyl Banners</a>
-            <a href="printing.html#banners">Retractable Banners</a>
-            <a href="printing.html#banners">Yard Signs</a>
-            <a href="printing.html">Decals &amp; Stickers</a>
-            <a href="index.html#copies">Printing &amp; Copies</a>
-          </section>
-
-          <section class="footer-col footer-contact">
-            <h4>Contact</h4>
-            <p>📍 Brooklyn, NY</p>
-            <p>🕘 Mon - Sat: 9AM - 7PM</p>
-            <p>✉ INFO@NEXTPRINTNYC.COM</p>
-          </section>
-
-          <section class="footer-col footer-why">
-            <h4>Why Next Print NY?</h4>
-            <p>✔ High Quality Printing</p>
-            <p>✔ Fast Turnaround</p>
-            <p>✔ Competitive Pricing</p>
-            <p>✔ Excellent Customer Service</p>
-          </section>
-        </div>
-
-        <div class="footer-bottom">© 2026 Next Print NY. All Rights Reserved.</div>
-      </footer>
+      <footer class="np48-footer"><a href="mailto:nextprintny@gmail.com">nextprintny@gmail.com</a></footer>
     </div>
-    <script src="script.js?v=20260618-0720"></script>
+    <script src="script.js?v=20261130-v482"></script>
     <script src="src/data/shippingProfiles.js?v=20260627-shipping"></script>
     <script src="src/lib/shippingRules.js?v=20260627-shipping"></script>
     <script src="src/lib/calculateShipping.js?v=20260627-shipping"></script>
     <script src="stripe-checkout.js?v=20260628-stripe-api"></script>
     <script src="paypal-checkout.js?v=20260618-embedded"></script>
-    <script src="print-products-checkout.js?v=20260627-stripe"></script>
+    <script src="print-products-checkout.js?v=492-live"></script>
   </body>
 </html>

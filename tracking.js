@@ -70,9 +70,7 @@ function renderTrackingResult(order) {
   }
   if (trackingPaymentNote) trackingPaymentNote.textContent = order.orderNumber;
   if (trackingPaymentLink) trackingPaymentLink.href = buildPaymentUrl(order.orderNumber, amount);
-  trackingWhatsapp.href = `https://wa.me/12393337935?text=${encodeURIComponent(
-    `Hello Next Print NY, I want to ask about order ${order.orderNumber}.`
-  )}`;
+  if (trackingWhatsapp) trackingWhatsapp.href = "/contact.html";
   updateTimeline(order.status);
   trackingResult.hidden = false;
 }
